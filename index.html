@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Cosmic Particles</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    
+    <script type="importmap">
+        { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+    </script>
+</head>
+<body>
+
+    <div id="loading">WAKING UP THE AI...</div>
+    <div id="ui">
+        <h1>Cosmic Particle Engine</h1>
+        <p>• <span class="label">Pinch</span> thumb & index to <span class="label">EXPAND</span></p>
+        <p>• <span class="label">Move hand</span> to shift <span class="label">COLORS</span></p>
+        <p>• Current Phase: <span id="shape-name" style="color: #ff00ff;">Sphere</span></p>
+    </div>
+
+    <video id="webcam" autoplay playsinline></video>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
