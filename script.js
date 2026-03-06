@@ -1,42 +1,45 @@
 import * as THREE from 'three';
 
-// --- 1. SETTINGS & CONFIG ---
+// ___1. SETTINGS & CONFIG___
+//how many dots/particles exist in the 3D scene. Change to `5000` = fewer dots, runs faster. Change to `100000` = more dots, looks denser but slows down.
 const numParticles = 25000; 
+//which shape is currently showing
 let currentTemplateIndex = 0;
+//Create one THREE.Clock instance  for tracking elapsed time in animations
 const clock = new THREE.Clock();
-let isPinching = false; 
-let lastHandX = 0;
-let vortexSpeed = 0;
+let isPinching = false;//Tracks whether your fingers are currently pinching
+let lastHandX = 0;//Stores where your hand was **in the previous frame**.
+let vortexSpeed = 0;//How much the particles are currently spinning/twisting. 
 
-// --- 2. THE IMAGE SCANNER (THE "PHACE TRIC") ---
-const faceImage = new Image();
+// ___2. THE IMAGE SCANNER (THE "PHACE TRIC")____
+const faceImage = new Image();//creates empty image container
 faceImage.src = 'face.jpg'; // Make sure you have face.jpg in your folder!
-let imageCoords = [];
+let imageCoords = [];//array that will gather all the coordinates of the bright found pixels
 
-faceImage.onload = () => {
-    const tempCanvas = document.createElement('canvas');
+faceImage.onload = () => {//when the image finishes loading, run this function
+    const tempCanvas = document.createElement('canvas');//canvas It exists only in memory as a tool to read pixel data
     const tempCtx = tempCanvas.getContext('2d');
     tempCanvas.width = 128;
     tempCanvas.height = 128;
-    tempCtx.drawImage(faceImage, 0, 0, 128, 128);
+    tempCtx.drawImage(faceImage, 0, 0, 128, 128);//Draws `faceImage` onto `tempCanvas`, scaled to fit 128×128.
     const data = tempCtx.getImageData(0, 0, 128, 128).data;
 
     // Scan the image for bright pixels
     for (let y = 0; y < 128; y++) {
         for (let x = 0; x < 128; x++) {
-            const i = (y * 128 + x) * 4;
+            const i = (y * 128 + x) * 4;//This converts **image pixel coordinates** → **Three.js world coordinates**.
             const brightness = (data[i] + data[i+1] + data[i+2]) / 3;
             if (brightness > 50) {
                 imageCoords.push({
-                    x: (x - 64) * 0.25,
-                    y: (64 - y) * 0.25
+                    x: (x - 64) * 0.25,//64 is the CENTER of the image
+                    y: (64 - y) * 0.25//0.25 is a magic number chose by experimenting
                 });
             }
         }
     }
     console.log("Image Processed! Particles found: " + imageCoords.length);
 };
-
+//particles scatter slightly in front/behind the face plane gives the face shape a tiny 3D depth instead of being perfectly flat
 function getFaceCoordinates(vec) {
     if (imageCoords.length > 0) {
         const p = imageCoords[Math.floor(Math.random() * imageCoords.length)];
@@ -50,7 +53,7 @@ function getFaceCoordinates(vec) {
 // --- 3. MATHEMATICAL SHAPE GENERATORS ---
 const generators = {
     sphere: (v) => {
-        const r = 6;
+        const r = 6;//Radius = distance from center (0,0,0) to every particle.
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2 * Math.random() - 1);
         v.set(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));

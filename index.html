@@ -1,3 +1,5 @@
+<!-- Old rule: put scripts at the bottom so HTML loads first, then JS runs.
+css tag in the head and js tag innthe body-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +24,7 @@
         <p>• <span class="label">Move hand</span> to shift <span class="label">COLORS</span></p>
         <p>• Current Phase: <span id="shape-name" style="color: #ff00ff;">Sphere</span></p>
     </div>
-
+    <!-- start playing immediately without the user pressing play && keeps it small in the corner-->
     <video id="webcam" autoplay playsinline></video>
 
     <script type="module" src="script.js"></script>
