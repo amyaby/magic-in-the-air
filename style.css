@@ -45,4 +45,5 @@ canvas {
     z-index: 100; /* Higher number to stay on top */
     box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
     background: #222; /* Shows a dark box if camera is slow to load */
+    /*display:none*/
 }

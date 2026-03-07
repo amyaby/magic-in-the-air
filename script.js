@@ -51,12 +51,13 @@ function getFaceCoordinates(vec) {
 }
 
 // --- 3. MATHEMATICAL SHAPE GENERATORS ---
+// This object contains functions that generate coordinates
 const generators = {
     sphere: (v) => {
         const r = 6;//Radius = distance from center (0,0,0) to every particle.
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        v.set(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+        const theta = Math.random() * Math.PI * 2;//longitude:θ rotates around the globe
+        const phi = Math.acos(2 * Math.random() - 1);//latitude:φ moves up and down
+        v.set(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));//Computer graphics use cartesian coordinates,But sphere math uses angles.
     },
     saturn: (v) => {
         if (Math.random() > 0.4) {
@@ -136,12 +137,12 @@ camera.position.z = 30;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(window.devicePixelRatio);
-document.body.appendChild(renderer.domElement);
-
-const geometry = new THREE.BufferGeometry();
+document.body.appendChild(renderer.domElement);//the browser’s DOM object.
+//Geometry Setup
+const geometry = new THREE.BufferGeometry();//fast GPU memory storage for particles.
 const posA = new Float32Array(numParticles * 3);
 const posB = new Float32Array(numParticles * 3);
-const vec = new THREE.Vector3();
+const vec = new THREE.Vector3();//a 3D point (x, y, z)
 
 for (let i = 0; i < numParticles; i++) {
     generators.sphere(vec); vec.toArray(posA, i * 3);
@@ -194,9 +195,14 @@ const material = new THREE.ShaderMaterial({
     blending: THREE.AdditiveBlending,
     depthWrite: false
 });
-
-const points = new THREE.Points(geometry, material);
-scene.add(points);
+//This is one GPU draw call.
+// The GPU reads:
+//position (start)
+//targetPosition (end)
+//uniforms (uProgress, uExpansion, uVortex)
+//and runs the vertex shader for every particle — but all in one pass
+//const points = new THREE.Points(geometry, material);
+//scene.add(points);
 
 // --- 5. CYCLE FUNCTION ---
 function cycleShapes() {
@@ -219,7 +225,7 @@ function cycleShapes() {
     if(label) label.innerText = templateNames[currentTemplateIndex].toUpperCase();
 }
 
-// --- 6. AI HAND TRACKING ---
+// --- 6. AI HAND TRACKING (media pipe)---
 const videoElement = document.getElementById('webcam');
 const hands = new window.Hands({
     locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
